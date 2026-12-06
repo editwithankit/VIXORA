@@ -1,3 +1,4 @@
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -46,15 +47,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final ImagePicker picker = ImagePicker();
   int tab = 0;
+  final picker = ImagePicker();
 
-  Future<void> pickVideo() async {
+  Future<void> newProject() async {
     final file = await picker.pickVideo(
       source: ImageSource.gallery,
     );
 
-    if (file == null || !mounted) return;
+    if (!mounted || file == null) return;
 
     Navigator.push(
       context,
@@ -64,12 +65,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> pickPhoto() async {
+  Future<void> openPhotoEditor() async {
     final file = await picker.pickImage(
       source: ImageSource.gallery,
     );
 
-    if (file == null || !mounted) return;
+    if (!mounted || file == null) return;
 
     Navigator.push(
       context,
@@ -79,252 +80,37 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void openPage(Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => page),
-    );
-  }
-
-  Widget logo() {
-    return Row(
-      children: [
-        Image.asset(
-          'assets/vixora_logo.png',
-          height: 42,
-          width: 42,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => const Icon(
-            Icons.movie_creation,
-            color: purple,
-            size: 36,
-          ),
-        ),
-        const SizedBox(width: 9),
-        const Text(
-          'VIXORA',
-          style: TextStyle(
-            fontSize: 23,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 3,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget featureCard(
-    String title,
-    String subtitle,
-    IconData icon,
-    VoidCallback action,
-  ) {
-    return InkWell(
-      onTap: action,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: panel,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: purple.withOpacity(0.25)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: purple, size: 29),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                color: Colors.white54,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget homeBody() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const Text(
-          'Create something amazing',
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 5),
-        const Text(
-          'Edit your photos and videos with VIXORA',
-          style: TextStyle(color: Colors.white54),
-        ),
-        const SizedBox(height: 22),
-
-        InkWell(
-          onTap: pickVideo,
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF9B5CFF), Color(0xFF5424A5)],
-              ),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.add_circle, size: 42, color: white),
-                SizedBox(width: 15),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'New Project',
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text('Select videos and start editing'),
-                    ],
-                  ),
-                ),
-                Icon(Icons.arrow_forward_ios),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 22),
-        const Text(
-          'Editing Tools',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 13),
-
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 1.45,
-          children: [
-            featureCard(
-              'Photo Editor',
-              'Edit your photos',
-              Icons.photo,
-              pickPhoto,
-            ),
-            featureCard(
-              'AutoCut',
-              'Automatic video editing',
-              Icons.auto_awesome,
-              () => openPage(const SimplePage(
-                title: 'AutoCut',
-                description: 'Automatic editing tools will be added here.',
-              )),
-            ),
-            featureCard(
-              'AI Video Copy',
-              'Create edits from a reference',
-              Icons.smart_display,
-              () => openPage(const AiVideoPage()),
-            ),
-            featureCard(
-              'Templates',
-              'Explore editing templates',
-              Icons.dashboard,
-              () => openPage(const SimplePage(
-                title: 'Templates',
-                description: 'VIXORA templates will appear here.',
-              )),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 25),
-        const Text(
-          'Recent Projects',
-          style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: panel,
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: const Column(
-            children: [
-              Icon(Icons.video_library_outlined,
-                  size: 38, color: purple),
-              SizedBox(height: 8),
-              Text('No projects yet'),
-              Text(
-                'Your recent projects will appear here.',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget projectsBody() {
-    return const Center(
-      child: Text(
-        'Your projects will appear here',
-        style: TextStyle(color: Colors.white70),
-      ),
-    );
-  }
-
-  Widget profileBody() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.account_circle, size: 80, color: purple),
-          const SizedBox(height: 12),
-          const Text('VIXORA Profile',
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 15),
-          OutlinedButton.icon(
-            onPressed: () => openPage(const SimplePage(
-              title: 'Settings',
-              description: 'VIXORA app settings',
-            )),
-            icon: const Icon(Icons.settings),
-            label: const Text('Settings'),
-          ),
-        ],
-      ),
-    );
-  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: logo(),
+        title: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: purple,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.change_history,
+                  color: white, size: 25),
+            ),
+            const SizedBox(width: 9),
+            const Text(
+              'VIXORA',
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
-            onPressed: () => openPage(const SimplePage(
-              title: 'Settings',
-              description: 'VIXORA app settings',
-            )),
+            onPressed: () => openSimplePage(
+              context, 'Settings', 'VIXORA Settings',
+            ),
             icon: const Icon(Icons.settings_outlined),
           ),
         ],
@@ -333,8 +119,8 @@ class _HomeScreenState extends State<HomeScreen> {
         index: tab,
         children: [
           homeBody(),
-          projectsBody(),
-          profileBody(),
+          const ProjectsPage(),
+          const ProfilePage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -364,9 +150,229 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  Widget homeBody() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Create your story',
+            style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 5),
+          const Text(
+            'Edit videos. Create something amazing.',
+            style: TextStyle(color: Colors.white60),
+          ),
+          const SizedBox(height: 22),
+
+          InkWell(
+            onTap: newProject,
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              height: 115,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [purple, Color(0xFF6132B5)],
+                ),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Row(
+                children: [
+                  SizedBox(width: 22),
+                  Icon(Icons.add_circle_outline,
+                      size: 45, color: white),
+                  SizedBox(width: 17),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('New Project',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          )),
+                      Text('Start editing your video'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+          const Text('Create',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 13),
+
+          Row(
+            children: [
+              Expanded(
+                child: homeTile(
+                  Icons.image_outlined,
+                  'Photo Editor',
+                  openPhotoEditor,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: homeTile(
+                  Icons.auto_awesome,
+                  'AutoCut',
+                  () => openSimplePage(
+                    context, 'AutoCut', 'AutoCut tools coming soon',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: homeTile(
+                  Icons.smart_display_outlined,
+                  'AI Video Copy',
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AIVideoPage(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: homeTile(
+                  Icons.grid_view_rounded,
+                  'Templates',
+                  () => openSimplePage(
+                    context, 'Templates', 'Templates coming soon',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 25),
+          const Text('Recent Projects',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          Container(
+            height: 95,
+            decoration: BoxDecoration(
+              color: panel,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: const Center(
+              child: Text(
+                'No projects yet',
+                style: TextStyle(color: Colors.white54),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget homeTile(IconData icon, String title, VoidCallback action) {
+    return InkWell(
+      onTap: action,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        height: 105,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: panel,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Icon(icon, color: purple, size: 29),
+            Text(title,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-// VIDEO EDITOR
+void openSimplePage(
+  BuildContext context,
+  String title,
+  String description,
+) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => SimplePage(
+        title: title,
+        description: description,
+      ),
+    ),
+  );
+}
+
+class SimplePage extends StatelessWidget {
+  final String title;
+  final String description;
+
+  const SimplePage({
+    super.key,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(child: Text(description)),
+    );
+  }
+}
+
+class ProjectsPage extends StatelessWidget {
+  const ProjectsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Text('Your projects will appear here'),
+    );
+  }
+}
+
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: 40,
+            backgroundColor: purple,
+            child: Icon(Icons.person, size: 45),
+          ),
+          SizedBox(height: 12),
+          Text('VIXORA User',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+}
+
+// VIDEO EDITING SCREEN
 
 class VideoEditorScreen extends StatefulWidget {
   final String path;
@@ -380,31 +386,16 @@ class VideoEditorScreen extends StatefulWidget {
 class _VideoEditorScreenState extends State<VideoEditorScreen> {
   VideoPlayerController? controller;
   bool ready = false;
-  double speed = 1.0;
-  double volume = 1.0;
-  String selectedTool = 'Edit';
 
   @override
   void initState() {
     super.initState();
-    initializeVideo();
-  }
-
-  Future<void> initializeVideo() async {
-    final video = VideoPlayerController.file(File(widget.path));
-    controller = video;
-
-    try {
-      await video.initialize();
-      await video.setLooping(true);
-      if (mounted) setState(() => ready = true);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Video open nahi hua: $e')),
-        );
-      }
-    }
+    controller = VideoPlayerController.file(File(widget.path))
+      ..initialize().then((_) {
+        if (mounted) setState(() => ready = true);
+      }).catchError((error) {
+        debugPrint('Video error: $error');
+      });
   }
 
   @override
@@ -413,126 +404,26 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
     super.dispose();
   }
 
-  void showTool(String tool) {
-    setState(() => selectedTool = tool);
-
-    if (tool == 'Edit') {
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: panel,
-        builder: (_) => SafeArea(
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.content_cut),
-                title: const Text('Split'),
-                onTap: () => Navigator.pop(context),
-              ),
-              ListTile(
-                leading: const Icon(Icons.speed),
-                title: const Text('Speed'),
-                onTap: () {
-                  Navigator.pop(context);
-                  showSpeed();
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.delete_outline),
-                title: const Text('Delete Clip'),
-                onTap: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-        ),
-      );
-    } else if (tool == 'Audio') {
-      showSpeed();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$tool tools selected')),
-      );
-    }
-  }
-
-  void showSpeed() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: panel,
-      builder: (context) => StatefulBuilder(
-        builder: (context, update) => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Playback Speed',
-                  style: TextStyle(fontSize: 18)),
-              Slider(
-                value: speed,
-                min: 0.5,
-                max: 2,
-                divisions: 6,
-                activeColor: purple,
-                label: '${speed.toStringAsFixed(1)}x',
-                onChanged: (value) {
-                  update(() => speed = value);
-                  controller?.setPlaybackSpeed(value);
-                },
-              ),
-              Text('${speed.toStringAsFixed(1)}x'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget toolButton(String name, IconData icon) {
-    final active = selectedTool == name;
-    return InkWell(
-      onTap: () => showTool(name),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: active ? purple : white, size: 25),
-            const SizedBox(height: 5),
-            Text(
-              name,
-              style: TextStyle(
-                color: active ? purple : white,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-      ),
+  void toolMessage(String tool) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$tool tool: processing feature will be added')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final video = controller;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('VIXORA Editor'),
+        leading: const BackButton(),
+        title: const Text('VIXORA Editor',
+            style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           TextButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Video export engine abhi add karna baaki hai.',
-                  ),
-                ),
-              );
-            },
-            child: const Text(
-              'Export',
-              style: TextStyle(
-                color: purple,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            onPressed: () => toolMessage('Export'),
+            child: const Text('Export',
+                style: TextStyle(color: purple, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -541,117 +432,124 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
           Expanded(
             flex: 5,
             child: Container(
-              color: Colors.black,
               width: double.infinity,
-              alignment: Alignment.center,
-              child: ready && controller != null
-                  ? AspectRatio(
-                      aspectRatio: controller!.value.aspectRatio,
-                      child: VideoPlayer(controller!),
-                    )
-                  : const CircularProgressIndicator(color: purple),
-            ),
-          ),
-
-          Container(
-            color: panel,
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  onPressed: () {
-                    controller?.seekTo(Duration.zero);
-                  },
-                  icon: const Icon(Icons.skip_previous),
-                ),
-                IconButton(
-                  iconSize: 40,
-                  onPressed: () {
-                    if (controller == null || !ready) return;
-                    setState(() {
-                      controller!.value.isPlaying
-                          ? controller!.pause()
-                          : controller!.play();
-                    });
-                  },
-                  icon: Icon(
-                    controller?.value.isPlaying == true
-                        ? Icons.pause_circle
-                        : Icons.play_circle,
-                    color: purple,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    controller?.seekTo(
-                      controller!.value.position +
-                          const Duration(seconds: 5),
-                    );
-                  },
-                  icon: const Icon(Icons.skip_next),
-                ),
-              ],
-            ),
-          ),
-
-          Expanded(
-            flex: 3,
-            child: Container(
-              color: const Color(0xFF100D1B),
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Timeline',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 12),
-                  Container(
-                    height: 65,
-                    decoration: BoxDecoration(
-                      color: purple.withOpacity(0.18),
-                      border: Border.all(color: purple),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.movie, color: purple, size: 35),
-                        SizedBox(width: 8),
-                        Text('Video Clip'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  if (ready)
-                    VideoProgressIndicator(
-                      controller!,
-                      allowScrubbing: true,
-                      colors: const VideoProgressColors(
-                        playedColor: purple,
-                        bufferedColor: Colors.white24,
-                        backgroundColor: Colors.white12,
-                      ),
-                    ),
-                ],
+              color: Colors.black,
+              child: Center(
+                child: ready && video != null
+                    ? AspectRatio(
+                        aspectRatio: video.value.aspectRatio,
+                        child: VideoPlayer(video),
+                      )
+                    : const CircularProgressIndicator(color: purple),
               ),
             ),
           ),
 
           Container(
             color: panel,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    if (ready && video != null) {
+                      video.seekTo(Duration.zero);
+                    }
+                  },
+                  icon: const Icon(Icons.replay),
+                ),
+                IconButton(
+                  onPressed: () {
+                    if (ready && video != null) {
+                      setState(() {
+                        video.value.isPlaying
+                            ? video.pause()
+                            : video.play();
+                      });
+                    }
+                  },
+                  icon: Icon(
+                    ready && video != null && video.value.isPlaying
+                        ? Icons.pause_circle
+                        : Icons.play_circle,
+                    size: 38,
+                    color: purple,
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => toolMessage('Full screen'),
+                  icon: const Icon(Icons.fullscreen),
+                ),
+              ],
+            ),
+          ),
+
+          Container(
+            height: 115,
+            margin: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: panel,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Timeline',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 5,
+                        decoration: BoxDecoration(
+                          color: purple,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: purple.withOpacity(0.25),
+                            border: Border.all(color: purple),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Center(
+                            child: Icon(Icons.movie,
+                                color: Colors.white70, size: 30),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          Container(
+            height: 125,
+            color: panel,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  toolButton('Edit', Icons.content_cut),
-                  toolButton('Audio', Icons.music_note),
-                  toolButton('Text', Icons.text_fields),
-                  toolButton('Effects', Icons.auto_awesome),
-                  toolButton('Overlay', Icons.layers),
-                  toolButton('Captions', Icons.closed_caption),
-                  toolButton('Filters', Icons.filter),
-                  toolButton('Face Smooth', Icons.face_retouching_natural),
-                  toolButton('Lipstick', Icons.brush),
+                  editorTool(Icons.edit, 'Edit'),
+                  editorTool(Icons.content_cut, 'Split'),
+                  editorTool(Icons.speed, 'Speed'),
+                  editorTool(Icons.animation, 'Animation'),
+                  editorTool(Icons.delete_outline, 'Delete'),
+                  editorTool(Icons.flip, 'Reverse'),
+                  editorTool(Icons.music_note, 'Audio'),
+                  editorTool(Icons.text_fields, 'Text'),
+                  editorTool(Icons.auto_awesome, 'Effects'),
+                  editorTool(Icons.filter, 'Filters'),
+                  editorTool(Icons.tune, 'Adjust'),
+                  editorTool(Icons.emoji_emotions, 'Stickers'),
+                  editorTool(Icons.layers, 'Overlay'),
                 ],
               ),
             ),
@@ -660,9 +558,26 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
       ),
     );
   }
+
+  Widget editorTool(IconData icon, String name) {
+    return InkWell(
+      onTap: () => toolMessage(name),
+      child: SizedBox(
+        width: 76,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: purple, size: 26),
+            const SizedBox(height: 8),
+            Text(name, style: const TextStyle(fontSize: 11)),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-// PHOTO EDITOR
+// PHOTO EDITOR SCREEN
 
 class PhotoEditorScreen extends StatefulWidget {
   final String path;
@@ -686,12 +601,10 @@ class _PhotoEditorScreenState extends State<PhotoEditorScreen> {
           TextButton(
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Photo processing engine abhi add karna hai.'),
-                ),
+                const SnackBar(content: Text('Save feature coming soon')),
               );
             },
-            child: const Text('Save', style: TextStyle(color: purple)),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -706,12 +619,12 @@ class _PhotoEditorScreenState extends State<PhotoEditorScreen> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             color: panel,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Face Smooth',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text('Face Smooth'),
                 Slider(
                   value: smoothness,
                   min: 0,
@@ -721,20 +634,12 @@ class _PhotoEditorScreenState extends State<PhotoEditorScreen> {
                     setState(() => smoothness = value);
                   },
                 ),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Lipstick'),
-                ),
-                const SizedBox(height: 10),
+                const Text('Lipstick'),
+                const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   children: [
-                    'None',
-                    'Red',
-                    'Pink',
-                    'Nude',
-                    'Maroon',
-                    'Purple',
+                    'None', 'Red', 'Pink', 'Nude', 'Maroon', 'Purple'
                   ].map((color) {
                     return ChoiceChip(
                       label: Text(color),
@@ -755,10 +660,10 @@ class _PhotoEditorScreenState extends State<PhotoEditorScreen> {
   }
 }
 
-// AI VIDEO COPY
+// AI VIDEO PAGE
 
-class AiVideoPage extends StatelessWidget {
-  const AiVideoPage({super.key});
+class AIVideoPage extends StatelessWidget {
+  const AIVideoPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -769,19 +674,19 @@ class AiVideoPage extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.auto_awesome, color: purple, size: 50),
-            const SizedBox(height: 15),
+            const Icon(Icons.auto_awesome,
+                size: 65, color: purple),
+            const SizedBox(height: 20),
             const Text(
-              'Create a similar editing style',
+              'Create videos with AI style',
               style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 18),
             TextField(
               controller: linkController,
               decoration: const InputDecoration(
-                hintText: 'Paste Instagram video link',
+                hintText: 'Paste video link',
                 filled: true,
                 fillColor: panel,
                 border: OutlineInputBorder(),
@@ -794,48 +699,4 @@ class AiVideoPage extends StatelessWidget {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text(
-                        'AI backend aur reference video processing abhi add karna hai.',
-                      ),
-                    ),
-                  );
-                },
-                child: const Text('Generate'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// SIMPLE PAGES
-
-class SimplePage extends StatelessWidget {
-  final String title;
-  final String description;
-
-  const SimplePage({
-    super.key,
-    required this.title,
-    required this.description,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Text(
-            description,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17),
-          ),
-        ),
-      ),
-    );
-  }
-}
+                      content: Tex
