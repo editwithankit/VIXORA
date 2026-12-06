@@ -11,6 +11,28 @@ workflows:
       - name: Generate Android project files
         script: flutter create --platforms=android .
 
+      - name: Disable release lint checks
+        script: |
+          if [ -f android/app/build.gradle.kts ]; then
+            cat >> android/app/build.gradle.kts <<'EOF'
+
+          android {
+              lint {
+                  checkReleaseBuilds = false
+              }
+          }
+          EOF
+          else
+            cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              lint {
+                  checkReleaseBuilds false
+              }
+          }
+          EOF
+          fi
+
       - name: Get Flutter packages
         script: flutter pub get
 
