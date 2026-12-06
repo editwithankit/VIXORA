@@ -667,24 +667,29 @@ class AIVideoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final linkController = TextEditingController();
-
     return Scaffold(
-      appBar: AppBar(title: const Text('AI Video Copy')),
+      appBar: AppBar(
+        title: const Text('AI Video Copy'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
           children: [
-            const Icon(Icons.auto_awesome,
-                size: 65, color: purple),
+            const Icon(
+              Icons.auto_awesome,
+              size: 65,
+              color: purple,
+            ),
             const SizedBox(height: 20),
             const Text(
               'Create videos with AI style',
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 18),
             TextField(
-              controller: linkController,
               decoration: const InputDecoration(
                 hintText: 'Paste video link',
                 filled: true,
@@ -699,4 +704,18 @@ class AIVideoPage extends StatelessWidget {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Tex
+                      content: Text(
+                        'AI processing server is not connected yet',
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Generate'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
