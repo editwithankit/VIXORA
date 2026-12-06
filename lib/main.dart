@@ -200,7 +200,6 @@ class _EditorScreenState extends State<EditorScreen> {
     try {
       final XFile? file = await picker.pickVideo(
         source: ImageSource.gallery,
-        requestFullMetadata: false,
       );
 
       if (file == null || !mounted) return;
