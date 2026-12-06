@@ -314,20 +314,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-  Widget logo() {
-  return Row(
-    children: [
-      Image.asset(
-        'assets/vixora_logo.png',
-        height: 42,
-        width: 42,
-        fit: BoxFit.contain,
-      ),
-      const SizedBox(width: 9),
-      const Text('VIXORA'),
-    ],
-  );
-}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
