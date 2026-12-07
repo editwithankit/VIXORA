@@ -388,7 +388,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Future<void> _addSelected() async {
     if (selected.isEmpty) return;
     final chosen = selected.toList()
-      ..sort((a, b) => a.createDateSecond.compareTo(b.createDateSecond));
+      ..sort((a, b) =>
+    (a.createDateSecond ?? 0).compareTo(b.createDateSecond ?? 0));
     final videos = chosen.where((a) => a.type == AssetType.video).toList();
     final photos = chosen.where((a) => a.type == AssetType.image).toList();
     final asset = videos.isNotEmpty
