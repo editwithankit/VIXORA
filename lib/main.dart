@@ -2,7 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
-import 'package:photo_manager/photo_manager.dart';
+import 'package:photo_manager/
+  photo_manager.dart';
+
 void main() => runApp(const VixoraApp());
 
 const navy = Color(0xFF06152F);
