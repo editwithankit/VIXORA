@@ -555,4 +555,74 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 10),
                         child: Text(_time(c.value.duration),
-                         
+                                                   style: const TextStyle(color: Colors.white70),
+                        ),
+                      ),
+                  ]),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Editing tools',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final tool in tools)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                selectedTool = tool.$2;
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    '${tool.$2} tool selected',
+                                  ),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 72,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: selectedTool == tool.$2
+                                    ? const Color(0xFF17384A)
+                                    : tile,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: selectedTool == tool.$2
+                                      ? cyan
+                                      : Colors.white24,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(tool.$1, color: cyan, size: 24),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    tool.$2,
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
