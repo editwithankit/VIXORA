@@ -9,9 +9,9 @@ void main() {
 }
 
 const bg = Color(0xFF090812);
-const panel = Color(0xFF171326);
+const panel = Color(0xFF191527);
 const purple = Color(0xFF9B5CFF);
-const white = Colors.white;
+const muted = Color(0xFFAAA4B8);
 
 class VixoraApp extends StatelessWidget {
   const VixoraApp({super.key});
@@ -28,34 +28,23 @@ class VixoraApp extends StatelessWidget {
           seedColor: purple,
           brightness: Brightness.dark,
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: bg,
-          foregroundColor: white,
-          elevation: 0,
-        ),
+        useMaterial3: true,
       ),
       home: const HomeScreen(),
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  int tab = 0;
-  final picker = ImagePicker();
-
-  Future<void> newProject() async {
+  Future<void> openProject(BuildContext context) async {
+    final picker = ImagePicker();
     final file = await picker.pickVideo(
       source: ImageSource.gallery,
     );
 
-    if (!mounted || file == null) return;
+    if (file == null || !context.mounted) return;
 
     Navigator.push(
       context,
@@ -65,337 +54,286 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> openPhotoEditor() async {
-    final file = await picker.pickImage(
-      source: ImageSource.gallery,
-    );
-
-    if (!mounted || file == null) return;
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PhotoEditorScreen(path: file.path),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Row(
+        backgroundColor: bg,
+        title: const Row(
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: purple,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.change_history,
-                  color: white, size: 25),
-            ),
-            const SizedBox(width: 9),
-            const Text(
+            Icon(Icons.movie_creation_rounded,
+                color: purple, size: 28),
+            SizedBox(width: 9),
+            Text(
               'VIXORA',
               style: TextStyle(
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2,
+                fontSize: 23,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.5,
               ),
             ),
           ],
         ),
         actions: [
           IconButton(
-            onPressed: () => openSimplePage(
-              context, 'Settings', 'VIXORA Settings',
-            ),
-            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {},
+            icon: const Icon(Icons.notifications_none),
           ),
+          const SizedBox(width: 8),
         ],
       ),
-      body: IndexedStack(
-        index: tab,
-        children: [
-          homeBody(),
-          const ProjectsPage(),
-          const ProfilePage(),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: panel,
-        indicatorColor: purple.withOpacity(0.25),
-        selectedIndex: tab,
-        onDestinationSelected: (value) {
-          setState(() => tab = value);
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.folder_outlined),
-            selectedIcon: Icon(Icons.folder),
-            label: 'Projects',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget homeBody() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Create your story',
-            style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'Edit videos. Create something amazing.',
-            style: TextStyle(color: Colors.white60),
-          ),
-          const SizedBox(height: 22),
-
-          InkWell(
-            onTap: newProject,
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
-              height: 115,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [purple, Color(0xFF6132B5)],
-                ),
-                borderRadius: BorderRadius.circular(18),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Create Something Amazing',
+              style: TextStyle(
+                fontSize: 23,
+                fontWeight: FontWeight.bold,
               ),
-              child: const Row(
-                children: [
-                  SizedBox(width: 22),
-                  Icon(Icons.add_circle_outline,
-                      size: 45, color: white),
-                  SizedBox(width: 17),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('New Project',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                          )),
-                      Text('Start editing your video'),
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              'Your creative video studio',
+              style: TextStyle(color: muted),
+            ),
+            const SizedBox(height: 22),
+
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => openProject(context),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFF9B5CFF),
+                      Color(0xFF6534C7),
                     ],
+                  ),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(Icons.add_circle_outline,
+                        size: 48, color: Colors.white),
+                    SizedBox(height: 10),
+                    Text(
+                      'New Project',
+                      style: TextStyle(
+                        fontSize: 23,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'Start editing your video',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 28),
+            const Text(
+              'Quick Tools',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            Row(
+              children: [
+                quickTool(Icons.video_library, 'Video'),
+                const SizedBox(width: 12),
+                quickTool(Icons.image_outlined, 'Photo'),
+                const SizedBox(width: 12),
+                quickTool(Icons.auto_awesome, 'AI Tools'),
+              ],
+            ),
+
+            const SizedBox(height: 28),
+            const Text(
+              'Templates',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            SizedBox(
+              height: 125,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  templateCard('Trending', Icons.trending_up,
+                      const Color(0xFF44246D)),
+                  templateCard('Reels', Icons.play_circle,
+                      const Color(0xFF253D70)),
+                  templateCard('Cinematic', Icons.movie,
+                      const Color(0xFF713B46)),
+                  templateCard('Vlog', Icons.camera_alt,
+                      const Color(0xFF285B52)),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 28),
+            const Text(
+              'Recent Projects',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: panel,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Column(
+                children: [
+                  Icon(Icons.folder_open,
+                      size: 38, color: muted),
+                  SizedBox(height: 9),
+                  Text(
+                    'No projects yet',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'Your projects will appear here',
+                    style: TextStyle(color: muted),
                   ),
                 ],
               ),
             ),
-          ),
-
-          const SizedBox(height: 22),
-          const Text('Create',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 13),
-
-          Row(
-            children: [
-              Expanded(
-                child: homeTile(
-                  Icons.image_outlined,
-                  'Photo Editor',
-                  openPhotoEditor,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: homeTile(
-                  Icons.auto_awesome,
-                  'AutoCut',
-                  () => openSimplePage(
-                    context, 'AutoCut', 'AutoCut tools coming soon',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: homeTile(
-                  Icons.smart_display_outlined,
-                  'AI Video Copy',
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const AIVideoPage(),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: homeTile(
-                  Icons.grid_view_rounded,
-                  'Templates',
-                  () => openSimplePage(
-                    context, 'Templates', 'Templates coming soon',
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 25),
-          const Text('Recent Projects',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-          Container(
-            height: 95,
-            decoration: BoxDecoration(
-              color: panel,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Center(
-              child: Text(
-                'No projects yet',
-                style: TextStyle(color: Colors.white54),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget homeTile(IconData icon, String title, VoidCallback action) {
-    return InkWell(
-      onTap: action,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        height: 105,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: panel,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white10),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Icon(icon, color: purple, size: 29),
-            Text(title,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
           ],
         ),
       ),
     );
   }
-}
 
-void openSimplePage(
-  BuildContext context,
-  String title,
-  String description,
-) {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => SimplePage(
-        title: title,
-        description: description,
+  Widget quickTool(IconData icon, String title) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 17),
+        decoration: BoxDecoration(
+          color: panel,
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: purple, size: 27),
+            const SizedBox(height: 8),
+            Text(title, style: const TextStyle(fontSize: 12)),
+          ],
+        ),
       ),
-    ),
-  );
-}
-
-class SimplePage extends StatelessWidget {
-  final String title;
-  final String description;
-
-  const SimplePage({
-    super.key,
-    required this.title,
-    required this.description,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text(description)),
     );
   }
-}
 
-class ProjectsPage extends StatelessWidget {
-  const ProjectsPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Text('Your projects will appear here'),
-    );
-  }
-}
-
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
+  Widget templateCard(
+      String title, IconData icon, Color color) {
+    return Container(
+      width: 125,
+      margin: const EdgeInsets.only(right: 12),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircleAvatar(
-            radius: 40,
-            backgroundColor: purple,
-            child: Icon(Icons.person, size: 45),
+          Icon(icon, size: 34, color: Colors.white),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          SizedBox(height: 12),
-          Text('VIXORA User',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
         ],
       ),
     );
   }
 }
 
-// VIDEO EDITING SCREEN
-
 class VideoEditorScreen extends StatefulWidget {
   final String path;
 
-  const VideoEditorScreen({super.key, required this.path});
+  const VideoEditorScreen({
+    super.key,
+    required this.path,
+  });
 
   @override
-  State<VideoEditorScreen> createState() => _VideoEditorScreenState();
+  State<VideoEditorScreen> createState() =>
+      _VideoEditorScreenState();
 }
 
-class _VideoEditorScreenState extends State<VideoEditorScreen> {
+class _VideoEditorScreenState
+    extends State<VideoEditorScreen> {
   VideoPlayerController? controller;
-  bool ready = false;
+  bool loading = true;
+  String selectedTool = 'Edit';
+
+  final List<Map<String, dynamic>> tools = [
+    {'name': 'Edit', 'icon': Icons.edit},
+    {'name': 'Split', 'icon': Icons.content_cut},
+    {'name': 'Speed', 'icon': Icons.speed},
+    {'name': 'Animation', 'icon': Icons.animation},
+    {'name': 'Delete', 'icon': Icons.delete_outline},
+    {'name': 'Reverse', 'icon': Icons.fast_rewind},
+    {'name': 'Audio', 'icon': Icons.music_note},
+    {'name': 'Text', 'icon': Icons.text_fields},
+    {'name': 'Effects', 'icon': Icons.auto_awesome},
+    {'name': 'Filters', 'icon': Icons.filter_vintage},
+    {'name': 'Adjust', 'icon': Icons.tune},
+    {'name': 'Stickers', 'icon': Icons.emoji_emotions},
+    {'name': 'Overlay', 'icon': Icons.layers},
+  ];
 
   @override
   void initState() {
     super.initState();
-    controller = VideoPlayerController.file(File(widget.path))
-      ..initialize().then((_) {
-        if (mounted) setState(() => ready = true);
-      }).catchError((error) {
-        debugPrint('Video error: $error');
+    initializeVideo();
+  }
+
+  Future<void> initializeVideo() async {
+    try {
+      final video = VideoPlayerController.file(
+        File(widget.path),
+      );
+      await video.initialize();
+
+      if (!mounted) {
+        await video.dispose();
+        return;
+      }
+
+      setState(() {
+        controller = video;
+        loading = false;
       });
+    } catch (e) {
+      if (mounted) {
+        setState(() => loading = false);
+      }
+    }
   }
 
   @override
@@ -404,124 +342,207 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
     super.dispose();
   }
 
-  void toolMessage(String tool) {
+  void showToolMessage(String name) {
+    setState(() => selectedTool = name);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$tool tool: processing feature will be added')),
+      SnackBar(
+        content: Text('$name tool selected'),
+        duration: const Duration(seconds: 1),
+      ),
     );
+  }
+
+  String formatDuration(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = duration.inSeconds % 60;
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final video = controller;
-
     return Scaffold(
       appBar: AppBar(
-        leading: const BackButton(),
-        title: const Text('VIXORA Editor',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: bg,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'VIXORA Editor',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         actions: [
           TextButton(
-            onPressed: () => toolMessage('Export'),
-            child: const Text('Export',
-                style: TextStyle(color: purple, fontWeight: FontWeight.bold)),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Export feature is not connected yet',
+                  ),
+                ),
+              );
+            },
+            child: const Text(
+              'Export',
+              style: TextStyle(
+                color: purple,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
+
       body: Column(
         children: [
+          // VIDEO PREVIEW
           Expanded(
             flex: 5,
             child: Container(
               width: double.infinity,
-              color: Colors.black,
-              child: Center(
-                child: ready && video != null
-                    ? AspectRatio(
-                        aspectRatio: video.value.aspectRatio,
-                        child: VideoPlayer(video),
-                      )
-                    : const CircularProgressIndicator(color: purple),
+              margin: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Center(
+                  child: loading
+                      ? const CircularProgressIndicator(
+                          color: purple,
+                        )
+                      : controller != null &&
+                              controller!.value.isInitialized
+                          ? AspectRatio(
+                              aspectRatio:
+                                  controller!.value.aspectRatio,
+                              child: VideoPlayer(controller!),
+                            )
+                          : const Icon(
+                              Icons.video_file_outlined,
+                              size: 55,
+                              color: muted,
+                            ),
+                ),
               ),
             ),
           ),
 
+          // PLAY PAUSE
           Container(
-            color: panel,
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 15),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 IconButton(
                   onPressed: () {
-                    if (ready && video != null) {
-                      video.seekTo(Duration.zero);
-                    }
-                  },
-                  icon: const Icon(Icons.replay),
-                ),
-                IconButton(
-                  onPressed: () {
-                    if (ready && video != null) {
-                      setState(() {
-                        video.value.isPlaying
-                            ? video.pause()
-                            : video.play();
-                      });
-                    }
+                    if (controller == null) return;
+                    setState(() {
+                      controller!.value.isPlaying
+                          ? controller!.pause()
+                          : controller!.play();
+                    });
                   },
                   icon: Icon(
-                    ready && video != null && video.value.isPlaying
-                        ? Icons.pause_circle
-                        : Icons.play_circle,
-                    size: 38,
+                    controller?.value.isPlaying == true
+                        ? Icons.pause_circle_filled
+                        : Icons.play_circle_fill,
                     color: purple,
+                    size: 34,
                   ),
                 ),
-                IconButton(
-                  onPressed: () => toolMessage('Full screen'),
-                  icon: const Icon(Icons.fullscreen),
+                const Spacer(),
+                Text(
+                  controller != null &&
+                          controller!.value.isInitialized
+                      ? formatDuration(
+                          controller!.value.position)
+                      : '0:00',
+                  style: const TextStyle(color: muted),
+                ),
+                const Text(' / ',
+                    style: TextStyle(color: muted)),
+                Text(
+                  controller != null &&
+                          controller!.value.isInitialized
+                      ? formatDuration(
+                          controller!.value.duration)
+                      : '0:00',
+                  style: const TextStyle(color: muted),
                 ),
               ],
             ),
           ),
 
+          // TIMELINE
           Container(
-            height: 115,
-            margin: const EdgeInsets.all(12),
-            padding: const EdgeInsets.all(10),
+            height: 135,
+            width: double.infinity,
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: panel,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(13),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Timeline',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 5,
-                        decoration: BoxDecoration(
-                          color: purple,
-                          borderRadius: BorderRadius.circular(5),
-                        ),
+                const Row(
+                  children: [
+                    Icon(Icons.timeline,
+                        color: purple, size: 19),
+                    SizedBox(width: 7),
+                    Text(
+                      'Timeline',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
                       ),
-                      const SizedBox(width: 5),
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: purple.withOpacity(0.25),
-                            border: Border.all(color: purple),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Center(
-                            child: Icon(Icons.movie,
-                                color: Colors.white70, size: 30),
-                          ),
-                        ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  height: 42,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF39265A),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: purple,
+                      width: 1,
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      SizedBox(width: 10),
+                      Icon(Icons.movie,
+                          color: Colors.white70, size: 18),
+                      SizedBox(width: 8),
+                      Text(
+                        'Video Clip',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Container(
+                  height: 25,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF263A50),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Row(
+                    children: [
+                      SizedBox(width: 10),
+                      Icon(Icons.music_note,
+                          color: Colors.white70, size: 16),
+                      SizedBox(width: 8),
+                      Text(
+                        'Audio Track',
+                        style: TextStyle(fontSize: 11),
                       ),
                     ],
                   ),
@@ -530,191 +551,64 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
             ),
           ),
 
+          const SizedBox(height: 8),
+
+          // SEPARATE EDITING TOOLS
           Container(
-            height: 125,
-            color: panel,
-            child: SingleChildScrollView(
+            height: 105,
+            color: bg,
+            child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  editorTool(Icons.edit, 'Edit'),
-                  editorTool(Icons.content_cut, 'Split'),
-                  editorTool(Icons.speed, 'Speed'),
-                  editorTool(Icons.animation, 'Animation'),
-                  editorTool(Icons.delete_outline, 'Delete'),
-                  editorTool(Icons.flip, 'Reverse'),
-                  editorTool(Icons.music_note, 'Audio'),
-                  editorTool(Icons.text_fields, 'Text'),
-                  editorTool(Icons.auto_awesome, 'Effects'),
-                  editorTool(Icons.filter, 'Filters'),
-                  editorTool(Icons.tune, 'Adjust'),
-                  editorTool(Icons.emoji_emotions, 'Stickers'),
-                  editorTool(Icons.layers, 'Overlay'),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+              itemCount: tools.length,
+              itemBuilder: (context, index) {
+                final tool = tools[index];
+                final name = tool['name'] as String;
+                final icon = tool['icon'] as IconData;
+                final active = selectedTool == name;
 
-  Widget editorTool(IconData icon, String name) {
-    return InkWell(
-      onTap: () => toolMessage(name),
-      child: SizedBox(
-        width: 76,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: purple, size: 26),
-            const SizedBox(height: 8),
-            Text(name, style: const TextStyle(fontSize: 11)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// PHOTO EDITOR SCREEN
-
-class PhotoEditorScreen extends StatefulWidget {
-  final String path;
-
-  const PhotoEditorScreen({super.key, required this.path});
-
-  @override
-  State<PhotoEditorScreen> createState() => _PhotoEditorScreenState();
-}
-
-class _PhotoEditorScreenState extends State<PhotoEditorScreen> {
-  double smoothness = 0;
-  String lipstick = 'None';
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Photo Editor'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Save feature coming soon')),
-              );
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Center(
-              child: Image.file(
-                File(widget.path),
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(18),
-            color: panel,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Face Smooth'),
-                Slider(
-                  value: smoothness,
-                  min: 0,
-                  max: 100,
-                  activeColor: purple,
-                  onChanged: (value) {
-                    setState(() => smoothness = value);
-                  },
-                ),
-                const Text('Lipstick'),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    'None', 'Red', 'Pink', 'Nude', 'Maroon', 'Purple'
-                  ].map((color) {
-                    return ChoiceChip(
-                      label: Text(color),
-                      selected: lipstick == color,
-                      selectedColor: purple,
-                      onSelected: (_) {
-                        setState(() => lipstick = color);
-                      },
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// AI VIDEO PAGE
-
-class AIVideoPage extends StatelessWidget {
-  const AIVideoPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('AI Video Copy'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          children: [
-            const Icon(
-              Icons.auto_awesome,
-              size: 65,
-              color: purple,
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Create videos with AI style',
-              style: TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              decoration: const InputDecoration(
-                hintText: 'Paste video link',
-                filled: true,
-                fillColor: panel,
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 15),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'AI processing server is not connected yet',
-                      ),
+                return InkWell(
+                  onTap: () => showToolMessage(name),
+                  child: Container(
+                    width: 75,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 3,
+                      vertical: 8,
                     ),
-                  );
-                },
-                child: const Text('Generate'),
-              ),
+                    decoration: BoxDecoration(
+                      color: active ? panel : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      border: active
+                          ? Border.all(color: purple)
+                          : null,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          icon,
+                          color: active ? purple : Colors.white70,
+                          size: 25,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          name,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: active ? purple : Colors.white70,
+                            fontWeight: active
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
