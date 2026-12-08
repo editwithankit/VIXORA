@@ -873,38 +873,7 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFF111923),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white10),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Row(children: [
-                  Icon(Icons.timeline, color: cyan, size: 18),
-                  SizedBox(width: 7),
-                  Text('Timeline',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                ]),
-                const SizedBox(height: 10),
-                Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF17384A),
-                    borderRadius: BorderRadius.circular(7),
-                    border: Border.all(color: cyan),
-                  ),
-                  child: Row(children: [
-                    const SizedBox(width: 9),
-                    const Icon(Icons.movie, color: cyan),
-                    const SizedBox(width: 8),
-                    const Expanded(child: Text('Video clip')),
-                    if (initialized)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: Text(_time(c.value.duration),
-                          style: const TextStyle(color: Colors.white70)),
-                      ),
-                  ]),
-                ),
+
                 class VideoEditorScreen extends StatefulWidget {
   final String path;
 
