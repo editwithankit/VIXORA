@@ -905,63 +905,833 @@ class _VideoEditorScreenState extends State<VideoEditorScreen> {
                       ),
                   ]),
                 ),
-                const SizedBox(height: 9),
-                const Row(children: [
-                  Icon(Icons.music_note, color: Colors.white54, size: 17),
-                  SizedBox(width: 7),
-                  Text('Add audio',
-                    style: TextStyle(color: Colors.white54, fontSize: 12)),
-                ]),
-                const SizedBox(height: 6),
-                const Row(children: [
-                  Icon(Icons.text_fields, color: Colors.white54, size: 17),
-                  SizedBox(width: 7),
-                  Text('Add text',
-                    style: TextStyle(color: Colors.white54, fontSize: 12)),
-                ]),
+                class VideoEditorScreen extends StatefulWidget {
+  final String path;
+
+  const VideoEditorScreen({super.key, required this.path});
+
+  @override
+  State<VideoEditorScreen> createState() => _VideoEditorScreenState();
+}
+
+class _VideoEditorScreenState extends State<VideoEditorScreen> {
+  VideoPlayerController? controller;
+
+  bool loading = true;
+  String selectedTool = 'Edit';
+  double playbackSpeed = 1.0;
+  double brightness = 0;
+  double contrast = 1.0;
+  double trimStart = 0;
+  double trimEnd = 1;
+  String addedText = '';
+  String selectedFilter = 'Original';
+
+  final List<Duration> splitPoints = [];
+
+  final List<(IconData, String)> tools = const [
+    (Icons.tune, 'Edit'),
+    (Icons.content_cut, 'Split'),
+    (Icons.speed, 'Speed'),
+    (Icons.music_note, 'Audio'),
+    (Icons.text_fields, 'Text'),
+    (Icons.auto_awesome, 'Effects'),
+    (Icons.filter, 'Filters'),
+    (Icons.wb_sunny_outlined, 'Adjust'),
+    (Icons.crop, 'Crop'),
+    (Icons.volume_up, 'Volume'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _initVideo();
+  }
+
+  Future<void> _initVideo() async {
+    try {
+      final c = VideoPlayerController.file(File(widget.path));
+      await c.initialize();
+
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+
+      c.addListener(() {
+        if (mounted) setState(() {});
+      });
+
+      setState(() {
+        controller = c;
+        loading = false;
+        trimEnd = c.value.duration.inMilliseconds.toDouble();
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Video loading error: $e')),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    controller?.dispose();
+    super.dispose();
+  }
+
+  String _time(Duration duration) {
+    final minutes = duration.inMinutes.toString().padLeft(2, '0');
+    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  void _playPause() {
+    final c = controller;
+    if (c == null || !c.value.isInitialized) return;
+
+    if (c.value.isPlaying) {
+      c.pause();
+    } else {
+      c.play();
+    }
+  }
+
+  Future<void> _splitVideo() async {
+    final c = controller;
+    if (c == null) return;
+
+    final position = c.value.position;
+
+    if (position <= Duration.zero ||
+        position >= c.value.duration) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Move the playhead inside the clip first.')),
+      );
+      return;
+    }
+
+    setState(() {
+      splitPoints.add(position);
+      splitPoints.sort((a, b) => a.compareTo(b));
+      selectedTool = 'Split';
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Split marker added at ${_time(position)}')),
+    );
+  }
+
+  Future<void> _changeSpeed() async {
+    final c = controller;
+    if (c == null) return;
+
+    final speed = await showModalBottomSheet<double>(
+      context: context,
+      backgroundColor: const Color(0xFF151D29),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Playback speed',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Wrap(
+                  spacing: 12,
+                  children: [0.5, 0.75, 1.0, 1.5, 2.0].map((value) {
+                    return ChoiceChip(
+                      label: Text('${value}x'),
+                      selected: playbackSpeed == value,
+                      onSelected: (_) => Navigator.pop(context, value),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
               ],
             ),
           ),
-          SizedBox(
-            height: 88,
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
-              scrollDirection: Axis.horizontal,
-              itemCount: tools.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final tool = tools[index];
-                final active = selectedTool == tool.$2;
-                return GestureDetector(
-                  onTap: () => _toolTap(tool.$2),
-                  child: Container(
-                    width: 68,
-                    decoration: BoxDecoration(
-                      color: active ? const Color(0xFF17384A) : tile,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: active ? cyan : Colors.white10),
+        );
+      },
+    );
+
+    if (speed == null || !mounted) return;
+
+    setState(() => playbackSpeed = speed);
+    await c.setPlaybackSpeed(speed);
+  }
+
+  Future<void> _addText() async {
+    final textController = TextEditingController(text: addedText);
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF151D29),
+        title: const Text('Add text'),
+        content: TextField(
+          controller: textController,
+          autofocus: true,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'Type your text here...',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              context,
+              textController.text,
+            ),
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    );
+
+    textController.dispose();
+
+    if (result == null || !mounted) return;
+    setState(() {
+      addedText = result;
+      selectedTool = 'Text';
+    });
+  }
+    double videoVolume = 1.0;
+  String selectedEffect = 'None';
+
+  void _toolTap(String tool) {
+    setState(() => selectedTool = tool);
+
+    switch (tool) {
+      case 'Edit':
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Edit tools selected')),
+        );
+        break;
+
+      case 'Split':
+        _splitVideo();
+        break;
+
+      case 'Speed':
+        _changeSpeed();
+        break;
+
+      case 'Audio':
+        _showAudioPanel();
+        break;
+
+      case 'Text':
+        _addText();
+        break;
+
+      case 'Effects':
+        _showEffectsPanel();
+        break;
+
+      case 'Filters':
+        _showFiltersPanel();
+        break;
+
+      case 'Adjust':
+        _showAdjustPanel();
+        break;
+
+      case 'Crop':
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Crop tool selected')),
+        );
+        break;
+
+      case 'Volume':
+        _showAudioPanel();
+        break;
+    }
+  }
+
+  void _showAudioPanel() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF151D29),
+      isScrollControlled: true,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Audio & Volume',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(tool.$1,
-                          color: active ? cyan : Colors.white70, size: 23),
-                        const SizedBox(height: 6),
-                        Text(tool.$2, style: TextStyle(
-                          color: active ? cyan : Colors.white70,
-                          fontSize: 11,
-                          fontWeight: active
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                        )),
-                      ],
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Video Volume',
+                      style: TextStyle(color: Colors.white70),
                     ),
+                    Slider(
+                      value: videoVolume,
+                      min: 0,
+                      max: 1,
+                      divisions: 10,
+                      label: '${(videoVolume * 100).round()}%',
+                      onChanged: (value) {
+                        setSheetState(() => videoVolume = value);
+                        controller?.setVolume(value);
+                      },
+                    ),
+                    Text(
+                      '${(videoVolume * 100).round()}%',
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Music and audio-track importing will need an audio editing feature.',
+                      style: TextStyle(color: Colors.white54),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showEffectsPanel() {
+    final effects = [
+      'None',
+      'Fade',
+      'Glow',
+      'Vintage',
+      'Vignette',
+    ];
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF151D29),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Video Effects',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
+                ),
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: effects.map((effect) {
+                    return ChoiceChip(
+                      label: Text(effect),
+                      selected: selectedEffect == effect,
+                      onSelected: (_) {
+                        setState(() => selectedEffect = effect);
+                        Navigator.pop(context);
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showFiltersPanel() {
+    final filters = [
+      'Original',
+      'Warm',
+      'Cool',
+      'Mono',
+      'Vintage',
+    ];
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF151D29),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Choose Filter',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: filters.map((filter) {
+                    return ChoiceChip(
+                      label: Text(filter),
+                      selected: selectedFilter == filter,
+                      onSelected: (_) {
+                        setState(() => selectedFilter = filter);
+                        Navigator.pop(context);
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showAdjustPanel() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF151D29),
+      isScrollControlled: true,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Adjust Video',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Brightness',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    Slider(
+                      value: brightness,
+                      min: -0.5,
+                      max: 0.5,
+                      onChanged: (value) {
+                        setSheetState(() => brightness = value);
+                        setState(() {});
+                      },
+                    ),
+                    const Text(
+                      'Contrast',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    Slider(
+                      value: contrast,
+                      min: 0.7,
+                      max: 1.3,
+                      onChanged: (value) {
+                        setSheetState(() => contrast = value);
+                        setState(() {});
+                      },
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          setSheetState(() {
+                            brightness = 0;
+                            contrast = 1;
+                          });
+                          setState(() {});
+                        },
+                        child: const Text('Reset'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  ColorFilter _getColorFilter() {
+    final b = brightness * 255;
+    final c = contrast;
+    final offset = 128 * (1 - c) + b;
+
+    final matrix = <double>[
+      c, 0, 0, 0, offset,
+      0, c, 0, 0, offset,
+      0, 0, c, 0, offset,
+      0, 0, 0, 1, 0,
+    ];
+
+    if (selectedFilter == 'Mono') {
+      return const ColorFilter.matrix([
+        0.2126, 0.7152, 0.0722, 0, 0,
+        0.2126, 0.7152, 0.0722, 0, 0,
+        0.2126, 0.7152, 0.0722, 0, 0,
+        0, 0, 0, 1, 0,
+      ]);
+    }
+
+    return ColorFilter.matrix(matrix);
+  }
+    Widget _buildPreview() {
+    if (loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF9B5CFF)),
+      );
+    }
+
+    if (controller == null || !controller!.value.isInitialized) {
+      return const Center(
+        child: Text(
+          'Video could not be loaded',
+          style: TextStyle(color: Colors.white70),
+        ),
+      );
+    }
+
+    return Center(
+      child: AspectRatio(
+        aspectRatio: controller!.value.aspectRatio,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ColorFiltered(
+              colorFilter: _getColorFilter(),
+              child: VideoPlayer(controller!),
+            ),
+
+            if (addedText.isNotEmpty)
+              Positioned(
+                top: 30,
+                left: 15,
+                right: 15,
+                child: Text(
+                  addedText,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black,
+                        blurRadius: 8,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+            GestureDetector(
+              onTap: _playPause,
+              child: Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.55),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  controller!.value.isPlaying
+                      ? Icons.pause
+                      : Icons.play_arrow,
+                  color: Colors.white,
+                  size: 38,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTimeline() {
+    final c = controller;
+
+    if (c == null || !c.value.isInitialized) {
+      return const SizedBox.shrink();
+    }
+
+    final duration = c.value.duration;
+    final position = c.value.position;
+
+    final maxValue = duration.inMilliseconds > 0
+        ? duration.inMilliseconds.toDouble()
+        : 1.0;
+
+    final currentValue = position.inMilliseconds
+        .toDouble()
+        .clamp(0.0, maxValue);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: const BoxDecoration(
+        color: Color(0xFF151326),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(18),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Timeline',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+              Text(
+                '${_time(position)} / ${_time(duration)}',
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 10),
+
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: const Color(0xFF9B5CFF),
+              inactiveTrackColor: Colors.white24,
+              thumbColor: Colors.white,
+              trackHeight: 4,
+            ),
+            child: Slider(
+              min: 0,
+              max: maxValue,
+              value: currentValue,
+              onChanged: (value) {
+                c.seekTo(
+                  Duration(milliseconds: value.round()),
                 );
               },
             ),
           ),
+
+          Row(
+            children: [
+              const Icon(
+                Icons.movie_outlined,
+                color: Color(0xFF9B5CFF),
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'Video Clip',
+                style: TextStyle(color: Colors.white70),
+              ),
+              const Spacer(),
+              Text(
+                '${playbackSpeed}x',
+                style: const TextStyle(
+                  color: Color(0xFFB58BFF),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+
+          if (splitPoints.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: splitPoints.map((point) {
+                return Chip(
+                  backgroundColor: const Color(0xFF302044),
+                  label: Text(
+                    'Split ${_time(point)}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToolButton(IconData icon, String name) {
+    final isSelected = selectedTool == name;
+
+    return GestureDetector(
+      onTap: () => _toolTap(name),
+      child: Container(
+        width: 72,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFF302044)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Icon(
+              icon,
+              color: isSelected
+                  ? const Color(0xFFB58BFF)
+                  : Colors.white70,
+              size: 25,
+            ),
+            const SizedBox(height: 7),
+            Text(
+              name,
+              style: TextStyle(
+                color: isSelected
+                    ? const Color(0xFFB58BFF)
+                    : Colors.white70,
+                fontSize: 11,
+                fontWeight: isSelected
+                    ? FontWeight.bold
+                    : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildToolbar() {
+    return Container(
+      color: const Color(0xFF090812),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: tools.map((tool) {
+            return _buildToolButton(tool.$1, tool.$2);
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportVideo() async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Video export engine is not connected yet.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF090812),
+
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF090812),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back,
+            color: Colors.white,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'VIXORA Editor',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF9B5CFF),
+                foregroundColor: Colors.white,
+              ),
+              onPressed: _exportVideo,
+              child: const Text('Export'),
+            ),
+          ),
+        ],
+      ),
+
+      body: Column(
+        children: [
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              margin: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: _buildPreview(),
+            ),
+          ),
+
+          _buildTimeline(),
+
+          _buildToolbar(),
         ],
       ),
     );
